@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Адресаты — Поздравления{% endblock %}
+
+{% block content %}
+<header class="page-header page-header--row">
+  <div>
+    <h1>Адресаты</h1>
+    <p class="page-subtitle">Профили и события для поздравлений</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'contacts:create' %}">Добавить</a>
+</header>
+
+{% if contacts %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ФИО</th>
+        <th>E-mail</th>
+        <th>Пол</th>
+        <th>Возраст</th>
+        <th>События</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for contact in contacts %}
+      <tr>
+        <td>{{ contact.full_name }}</td>
+        <td>{{ contact.email }}</td>
+        <td>{{ contact.get_gender_display }}</td>
+        <td>{{ contact.age }}</td>
+        <td>
+          {% if contact.events.all %}
+          <ul class="inline-events">
+            {% for ev in contact.events.all %}
+            <li>{{ ev.get_event_type_display }} — {{ ev.event_date|date:"d.m.Y" }}{% if ev.title %}, {{ ev.title }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <span class="muted">—</span>
+          {% endif %}
+        </td>
+        <td class="table-actions">
+          <a href="{% url 'contacts:edit' contact.pk %}">Изменить</a>
+          <a class="danger-link" href="{% url 'contacts:delete' contact.pk %}">Удалить</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-hint">Список пуст. <a href="{% url 'contacts:create' %}">Создайте первого адресата</a>.</p>
+{% endif %}
+{% endblock %}

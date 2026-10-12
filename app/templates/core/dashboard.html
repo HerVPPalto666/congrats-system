@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Кабинет — Поздравления{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Кабинет</h1>
+  <p class="page-subtitle">Здравствуйте, {{ user.get_username }}</p>
+</header>
+
+<div class="stat-grid">
+  <a class="stat-card" href="{% url 'contacts:list' %}">
+    <span class="stat-value">{{ contacts_count }}</span>
+    <span class="stat-label">Адресатов</span>
+  </a>
+  <a class="stat-card" href="{% url 'greetings:hub' %}">
+    <span class="stat-value">{{ events_count }}</span>
+    <span class="stat-label">Событий</span>
+  </a>
+  <a class="stat-card" href="{% url 'mailer:history' %}">
+    <span class="stat-value">{{ pending_mails }}</span>
+    <span class="stat-label">В очереди</span>
+  </a>
+</div>
+
+<div class="dash-links">
+  <a class="btn btn-secondary" href="{% url 'contacts:create' %}">Добавить адресата</a>
+  <a class="btn btn-secondary" href="{% url 'social_graph:graph' %}">Социальный граф</a>
+  <a class="btn btn-secondary" href="{% url 'greetings:hub' %}">Поздравления</a>
+  <a class="btn btn-secondary" href="{% url 'mailer:history' %}">История писем</a>
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2 class="panel-title">Недавние адресаты</h2>
+    {% if recent_contacts %}
+    <ul class="simple-list">
+      {% for c in recent_contacts %}
+      <li>
+        <a href="{% url 'contacts:edit' c.pk %}">{{ c.full_name }}</a>
+        <span class="muted">{{ c.email }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-hint">Пока нет адресатов. <a href="{% url 'contacts:create' %}">Добавить первого</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Последние отправки</h2>
+    {% if recent_dispatches %}
+    <ul class="simple-list">
+      {% for d in recent_dispatches %}
+      <li>
+        <span>{{ d.to_email }}</span>
+        <span class="badge badge--{{ d.status }}">{{ d.get_status_display }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-hint">Отправок пока не было.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

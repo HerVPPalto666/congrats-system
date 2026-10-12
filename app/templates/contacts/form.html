@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — Поздравления{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>{{ title }}</h1>
+</header>
+
+<form method="post" class="stack-form form-panel">
+  {% csrf_token %}
+  <fieldset class="form-section">
+    <legend>Основные данные</legend>
+    {{ form.as_p }}
+  </fieldset>
+
+  <fieldset class="form-section">
+    <legend>События</legend>
+    {{ event_formset.management_form }}
+    {% for f in event_formset %}
+    <div class="formset-row">
+      {{ f.as_p }}
+      {% if f.DELETE %}
+      <label class="checkbox-inline">{{ f.DELETE }} Удалить событие</label>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a class="btn btn-ghost" href="{% url 'contacts:list' %}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

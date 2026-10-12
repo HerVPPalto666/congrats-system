@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — Поздравления{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title">Персональные поздравления для ваших близких</h1>
+  <p class="hero-lead">Храните контакты и события, стройте социальный граф, генерируйте уникальные тексты и отправляйте письма в нужный день.</p>
+  {% if user.is_authenticated %}
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{% url 'core:dashboard' %}">Перейти в кабинет</a>
+    <a class="btn btn-secondary" href="{% url 'contacts:list' %}">Адресаты</a>
+  </div>
+  {% else %}
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{% url 'accounts:login' %}">Войти</a>
+    <a class="btn btn-secondary" href="{% url 'accounts:register' %}">Регистрация</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="feature-grid">
+  <article class="feature-card">
+    <h2>Контакты</h2>
+    <p>Профили адресатов с датами событий и увлечениями.</p>
+  </article>
+  <article class="feature-card">
+    <h2>Граф связей</h2>
+    <p>Визуализация отношений между людьми в вашем списке.</p>
+  </article>
+  <article class="feature-card">
+    <h2>Рассылка</h2>
+    <p>Очередь писем с повторными попытками при ошибках.</p>
+  </article>
+</section>
+{% endblock %}

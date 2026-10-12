@@ -1,0 +1,13 @@
+.venv
+.git
+.env
+**/__pycache__
+**/*.pyc
+app/db.sqlite3
+app/staticfiles
+app/logs
+.coverage
+htmlcov
+labs
+*.pdf
+*.docx

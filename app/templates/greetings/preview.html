@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Черновик #{{ draft.pk }} — Поздравления{% endblock %}
+
+{% block content %}
+<header class="page-header page-header--row">
+  <div>
+    <h1>Черновик поздравления</h1>
+    <p class="page-subtitle">{{ draft.event.contact.full_name }} — {{ draft.event.get_event_type_display }}, {{ draft.event.event_date|date:"d.m.Y" }}</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'greetings:hub' %}">К списку</a>
+</header>
+
+<div class="meta-row">
+  <span class="badge badge--{{ draft.status }}">{{ draft.get_status_display }}</span>
+  <span class="muted">Источник: {{ draft.source }}</span>
+  <span class="muted">Создан: {{ draft.created_at|date:"d.m.Y H:i" }}</span>
+</div>
+
+<article class="draft-body panel">
+  {{ draft.text|linebreaks }}
+</article>
+
+<form method="post" class="preview-actions">
+  {% csrf_token %}
+  <button type="submit" name="action" value="queue" class="btn btn-secondary">В очередь</button>
+  <button type="submit" name="action" value="send_now" class="btn btn-primary">Отправить сейчас</button>
+  <button type="submit" name="action" value="regen" class="btn btn-ghost">Перегенерировать</button>
+</form>
+{% endblock %}

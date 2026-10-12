@@ -1,0 +1,9 @@
+django>=5.1,<6
+djangorestframework
+psycopg[binary]
+python-dotenv
+dj-database-url
+requests
+coverage
+gunicorn
+whitenoise

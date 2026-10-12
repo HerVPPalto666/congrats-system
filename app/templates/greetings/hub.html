@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Поздравления — Поздравления{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Поздравления</h1>
+  <p class="page-subtitle">Генерация текстов по событиям адресатов</p>
+</header>
+
+<section class="panel">
+  <h2 class="panel-title">События</h2>
+  {% if events %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Адресат</th>
+          <th>Тип</th>
+          <th>Дата</th>
+          <th>Название</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.contact.full_name }}</td>
+          <td>{{ event.get_event_type_display }}</td>
+          <td>{{ event.event_date|date:"d.m.Y" }}</td>
+          <td>{{ event.title|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'greetings:generate' event.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm">Сгенерировать</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-hint">Нет событий. Добавьте их в <a href="{% url 'contacts:list' %}">карточках адресатов</a>.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Черновики</h2>
+  {% if drafts %}
+  <ul class="draft-list">
+    {% for draft in drafts %}
+    <li>
+      <div>
+        <strong>{{ draft.event.contact.full_name }}</strong>
+        <span class="muted">{{ draft.event.get_event_type_display }}, {{ draft.event.event_date|date:"d.m.Y" }}</span>
+      </div>
+      <span class="badge badge--{{ draft.status }}">{{ draft.get_status_display }}</span>
+      <a href="{% url 'greetings:preview' draft.pk %}">Просмотр</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-hint">Черновиков пока нет.</p>
+  {% endif %}
+</section>
+{% endblock %}

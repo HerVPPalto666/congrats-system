@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}История писем — Поздравления{% endblock %}
+
+{% block content %}
+<header class="page-header page-header--row">
+  <div>
+    <h1>История отправок</h1>
+    <p class="page-subtitle">Очередь и статус e-mail рассылки</p>
+  </div>
+  <form method="post" action="{% url 'mailer:run_due' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Отправить просроченные</button>
+  </form>
+</header>
+
+{% if items %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Получатель</th>
+        <th>Тема</th>
+        <th>Статус</th>
+        <th>Попытки</th>
+        <th>Запланировано</th>
+        <th>Ошибка</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.to_email }}</td>
+        <td>{{ item.subject }}</td>
+        <td><span class="badge badge--{{ item.status }}">{{ item.get_status_display }}</span></td>
+        <td>{{ item.attempts }}</td>
+        <td>{{ item.scheduled_for|date:"d.m.Y" }}</td>
+        <td class="error-cell">{% if item.last_error %}{{ item.last_error|truncatechars:80 }}{% else %}—{% endif %}</td>
+        <td>
+          {% if item.status != "sent" %}
+          <a href="{% url 'mailer:retry' item.pk %}">Повторить</a>
+          {% else %}
+          <span class="muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-hint">Отправок пока нет. Создайте поздравление и поставьте его в очередь.</p>
+{% endif %}
+{% endblock %}

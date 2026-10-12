@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Социальный граф — Поздравления{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/vis-network/styles/vis-network.min.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Социальный граф</h1>
+  <p class="page-subtitle">Связи между адресатами и их визуализация</p>
+</header>
+
+{% if not contacts_exist %}
+<p class="empty-hint">Нет контактов для построения графа. <a href="{% url 'contacts:create' %}">Добавьте адресатов</a>.</p>
+{% else %}
+
+<section class="panel">
+  <h2 class="panel-title">Добавить связь</h2>
+  <form method="post" class="stack-form inline-form-grid">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Добавить</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Существующие связи</h2>
+  {% if relations %}
+  <ul class="relation-list">
+    {% for r in relations %}
+    <li>
+      <span>{{ r.from_contact.full_name }} → {{ r.to_contact.full_name }} ({{ r.get_relation_type_display }})</span>
+      <form method="post" action="{% url 'social_graph:delete_relation' r.pk %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm danger-link">Удалить</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Связей пока нет — добавьте первую или посмотрите только узлы на схеме.</p>
+  {% endif %}
+</section>
+
+<section class="panel graph-panel">
+  <h2 class="panel-title">Схема</h2>
+  <p id="graph-empty" class="empty-hint" hidden>Контакты или социальные связи не найдены</p>
+  <div id="graph-network" class="graph-network" data-url="{% url 'social_graph:data' %}"></div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+{% endblock %}
