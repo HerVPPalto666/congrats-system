@@ -71,73 +71,78 @@ coverage run manage.py test
 coverage report
 ```
 
-## Деплой: Render + Neon (бесплатно)
+## Деплой: Amvera + Neon (рекомендуется для РФ)
 
-Схема: браузер → Render (Django/gunicorn) → Neon (Postgres); с Render уходят запросы в OpenRouter и Gmail SMTP.
-
-Free-тариф Render **засыпает** без трафика (cold start ~30–60 с).
+Схема: браузер → Amvera (Docker/Django) → Neon (Postgres) + OpenRouter + Gmail SMTP.
 
 ### 1. GitHub
 
-1. Создайте репозиторий.
-2. Закоммитьте проект **без** `.env`.
-3. `git push` сами (агент в remote не пушит).
+Репозиторий уже с кодом (без `.env`). После добавления `amvera.yaml`:
+
+```bash
+git add amvera.yaml
+git commit -m "Add Amvera config (port 8000)"
+git push
+```
 
 ### 2. Neon
 
-1. Аккаунт на [neon.tech](https://neon.tech).
-2. Create project → скопируйте **Connection string** (`postgresql://...?sslmode=require`).
+Connection string → переменная `DATABASE_URL` (см. ниже).
 
-### 3. Render
+### 3. Amvera
 
-1. Аккаунт на [render.com](https://render.com), подключите GitHub-репо.
-2. **New → Web Service** → этот репозиторий.
-3. Runtime: **Docker** (используется корневой `Dockerfile`), либо Blueprint из `render.yaml`.
-4. После первого деплоя Render выдаст URL вида `https://ИМЯ.onrender.com`.
+1. [amvera.ru](https://amvera.ru) → создать **приложение**, окружение **Docker**.
+2. Подключить GitHub-репозиторий `product` (корень с `Dockerfile`).
+3. В проекте есть `amvera.yaml` с `containerPort: 8000` (gunicorn слушает 8000).
+4. Вкладка **Переменные** (секреты для паролей):
 
-#### Environment (Dashboard → Environment)
-
-| Key | Пример значения |
-|-----|-----------------|
+| Key | Пример |
+|-----|--------|
 | `DEBUG` | `0` |
 | `SECRET_KEY` | длинная случайная строка |
-| `ALLOWED_HOSTS` | `ИМЯ.onrender.com,.onrender.com` |
-| `CSRF_TRUSTED_ORIGINS` | `https://ИМЯ.onrender.com` |
-| `DATABASE_URL` | строка из Neon |
+| `PORT` | `8000` |
+| `ALLOWED_HOSTS` | `.amvera.io` или точный хост из Amvera |
+| `CSRF_TRUSTED_ORIGINS` | `https://ваш-проект.amvera.io` |
+| `DATABASE_URL` | строка Neon |
 | `DB_ENGINE` | `postgres` |
 | `DB_SSL_REQUIRE` | `1` |
 | `SECURE_SSL_REDIRECT` | `1` |
-| `OPENAI_API_KEY` | ключ OpenRouter |
+| `OPENAI_API_KEY` | OpenRouter |
 | `OPENAI_BASE_URL` | `https://openrouter.ai/api/v1` |
 | `OPENAI_MODEL` | `deepseek/deepseek-chat-v3.1` |
 | `EMAIL_BACKEND_MODE` | `smtp` |
 | `EMAIL_HOST` | `smtp.gmail.com` |
 | `EMAIL_PORT` | `587` |
 | `EMAIL_USE_TLS` | `1` |
-| `EMAIL_HOST_USER` | ваш Gmail |
+| `EMAIL_HOST_USER` | Gmail |
 | `EMAIL_HOST_PASSWORD` | app password |
 | `DEFAULT_FROM_EMAIL` | тот же Gmail |
 
-Контейнер при старте выполняет `app/start.sh`: `migrate` → `collectstatic` → `gunicorn`.
+5. Запустить деплой / дождаться статуса «Работает».
+6. В настройках **включить домен** Amvera, открыть URL.
 
-### 4. После первого успешного деплоя
+`ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` уточни по фактическому URL из Amvera (часто `*.amvera.io`).
 
-В **Render Shell** (из каталога приложения в контейнере `/app/app`):
+### 4. После первого деплоя
+
+Через консоль/SSH Amvera (если есть) или management one-off:
 
 ```bash
+cd /app/app
 python manage.py seed_demo
 python manage.py createsuperuser
 ```
 
-Проверьте: главная, логин `demo`, `/admin/`, генерация поздравления, постановка в очередь.
+Если shell недоступен — напиши, сделаем авто-seed при старте по флагу env.
 
-### Файлы деплоя в репозитории
+### Файлы деплоя
 
 | Файл | Назначение |
 |------|------------|
-| `Dockerfile` | образ Python 3.12 + зависимости |
-| `app/start.sh` | migrate, static, gunicorn на `$PORT` |
-| `render.yaml` | Blueprint Render (опционально) |
+| `Dockerfile` | образ Python 3.12 |
+| `amvera.yaml` | Docker + порт 8000 |
+| `app/start.sh` | migrate, static, gunicorn |
+| `render.yaml` | устаревший вариант (Render из РФ часто недоступен) |
 
 ## Структура приложения
 
