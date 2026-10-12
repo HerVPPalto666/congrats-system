@@ -26,6 +26,12 @@ class Command(BaseCommand):
                 user.email = "demo@example.com"
                 user.save(update_fields=["email"])
 
+        if not user.is_staff or not user.is_superuser:
+            user.is_staff = True
+            user.is_superuser = True
+            user.save(update_fields=["is_staff", "is_superuser"])
+            self.stdout.write("Granted staff/superuser to demo.")
+
         if Contact.objects.filter(owner=user).exists():
             self.stdout.write("Demo user already has contacts; skipping seed.")
             return
