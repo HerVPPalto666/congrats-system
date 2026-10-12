@@ -13,8 +13,8 @@
   --success: #2a7a4b;
   --radius: 10px;
   --shadow: 0 8px 28px rgba(26, 46, 44, 0.08);
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
   --container: min(1080px, 92vw);
 }
 
