@@ -19,9 +19,20 @@
     {{ event_formset.management_form }}
     {% for f in event_formset %}
     <div class="formset-row">
-      {{ f.as_p }}
+      {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+      {% for field in f.visible_fields %}
+        {% if field.name != 'DELETE' %}
+        <p>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<span class="field-error">{{ field.errors }}</span>{% endif %}
+        </p>
+        {% endif %}
+      {% endfor %}
       {% if f.DELETE %}
-      <label class="checkbox-inline">{{ f.DELETE }} Удалить событие</label>
+      <p class="checkbox-inline">
+        <label for="{{ f.DELETE.id_for_label }}">{{ f.DELETE }} Удалить событие</label>
+      </p>
       {% endif %}
     </div>
     {% endfor %}
